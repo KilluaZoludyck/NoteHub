@@ -1,0 +1,83 @@
+/* ============================================================
+   tokens.css — спека Note Hub (палитра, типографика, сетка)
+   Подключать первым, до style.css
+   ============================================================ */
+
+:root {
+  --font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Типографика: размер / вес / высота строки */
+  --display-size: 32px;  --display-weight: 700;  --display-lh: 40px;
+  --h1-size: 24px;       --h1-weight: 700;       --h1-lh: 32px;
+  --h2-size: 20px;       --h2-weight: 600;       --h2-lh: 28px;
+  --h3-size: 16px;       --h3-weight: 600;       --h3-lh: 24px;
+  --body-size: 14px;     --body-weight: 400;     --body-lh: 22px;
+  --body-lg-size: 16px;  --body-lg-weight: 400;  --body-lg-lh: 24px;
+  --body-sm-size: 12px;  --body-sm-weight: 400;  --body-sm-lh: 18px;
+  --label-size: 12px;    --label-weight: 600;    --label-lh: 16px;
+  --button-size: 14px;   --button-weight: 600;   --button-lh: 20px;
+
+  /* Отступы */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+
+  /* Скругления */
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 12px;
+  --radius-xl: 16px; --radius-full: 999px;
+
+  /* Границы и иконки */
+  --border-width: 1px;
+  --icon-sm: 16px; --icon-md: 20px; --icon-lg: 24px;
+  --icon-stroke: 2;
+
+  /* Акцент один для двух тем, с состояниями */
+  --color-accent:        #F5D461;
+  --color-accent-hover:  #ECC542;
+  --color-accent-active: #DFB42B;
+  --color-on-accent:     #141413;
+
+  /* Системные статусы */
+  --color-success: #34A873;
+  --color-danger:  #DC535A;
+  --color-warning: #E58E26;
+  --color-info:    #4A89DC;
+}
+
+/* Тёмная тема */
+:root, [data-theme="dark"] {
+  --color-bg:             #141413;
+  --color-panel:          #1E1D1B;
+  --color-card:           #282724;
+  --color-border:         #363430;
+  --color-text:           #F4F2ED;
+  --color-text-secondary: #A6A39B;
+  --color-text-muted:     #6E6B64;
+
+  --color-btn:        var(--color-accent);
+  --color-btn-hover:  var(--color-accent-hover);
+  --color-btn-active: var(--color-accent-active);
+  --color-btn-text:   #141413;
+
+  /* Тени только для меню и модалок */
+  --shadow-menu:  0 4px 16px rgba(0, 0, 0, .4);
+  --shadow-modal: 0 12px 32px rgba(0, 0, 0, .55);
+}
+
+/* Светлая тема */
+[data-theme="light"] {
+  --color-bg:             #F8F7F4;
+  --color-panel:          #FFFFFF;
+  --color-card:           #EFECE6;
+  --color-border:         #E2DFD7;
+  --color-text:           #1E1E1E;
+  --color-text-secondary: #6B6963;
+  --color-text-muted:     #9E9B93;
+
+  --color-btn:        #242424;
+  --color-btn-hover:  #383838;
+  --color-btn-active: #141413;
+  --color-btn-text:   #F4F2ED;
+
+  --shadow-menu:  0 4px 16px rgba(20, 20, 19, .08);
+  --shadow-modal: 0 12px 32px rgba(20, 20, 19, .16);
+}
