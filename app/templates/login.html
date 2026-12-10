@@ -1,23 +1,24 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="dark">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Вход — Note Hub</title>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="tokens.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <link rel="stylesheet" href="/app/static/css/tokens.css">
+  <link rel="stylesheet" href="/app/static/css/login.css">
+  <script src="/app/static/js/login.js" defer></script>
 </head>
 <body>
 
+  <!-- Шапка 64px, отступы по бокам 32px -->
   <header class="header">
     <a class="brand" href="home.html">
       <svg class="brand__icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <path d="M6 2h12v20l-6-4.6L6 22V2z" fill="currentColor"/>
-        <path d="M14 2l4 4h-4V2z" fill="var(--color-panel)"/>
+        <path d="M14 2l4 4h-4V2z" fill="#1E1D1B"/>
       </svg>
-      <span class="brand__name">Note Hub</span>
+      Note Hub
     </a>
     <nav class="header__auth">
       <a class="link link--active" href="home.html" aria-current="page">Вход</a>
@@ -25,52 +26,45 @@
     </nav>
   </header>
 
+  <!-- Центр страницы -->
   <main class="main">
-    <section class="card" aria-labelledby="login-title">
-      <h1 class="card__title" id="login-title">Вход</h1>
-      <p class="card__subtitle">Войдите, чтобы открыть свои заметки</p>
+    <section class="panel" id="panel">
+      <div class="head">
+        <h1>Вход</h1>
+        <p>Войдите, чтобы открыть свои заметки</p>
+      </div>
 
-      <!-- Единый баннер ошибок и успеха -->
+      <!-- Баннер ошибки или успеха, скрыт пока нет сообщения -->
       <div class="banner" id="banner" hidden>
-        <span class="banner__bar" aria-hidden="true"></span>
-        <svg class="banner__icon banner__icon--error" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <span class="bar"></span>
+        <svg class="icon err-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <line x1="12" y1="6" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
         </svg>
-        <svg class="banner__icon banner__icon--success" viewBox="0 0 24 24" fill="none"
-             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="icon ok-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 6L9 17l-5-5"/>
         </svg>
-        <p class="banner__text" id="banner-text"></p>
-        <button class="banner__close" type="button" aria-label="Закрыть сообщение">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <p id="banner-text"></p>
+        <button class="close" id="banner-close" type="button" aria-label="Закрыть">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
             <path d="M18 6L6 18M6 6l12 12"/>
           </svg>
         </button>
       </div>
 
-      <form class="form" id="login-form" action="#" method="post" novalidate>
-        <div class="field">
-          <label class="field__label" for="email">Email</label>
-          <input class="input" id="email" name="email" type="email"
-                 placeholder="name@example.com" required autocomplete="email">
+      <form class="fields" id="login-form" novalidate>
+        <div class="field gap16">
+          <label for="email">Email</label>
+          <input class="input" id="email" type="email" placeholder="name@example.com" autocomplete="email">
         </div>
-
-        <div class="field">
-          <label class="field__label" for="password">Пароль</label>
-          <div class="field__control">
-            <input class="input input--password" id="password" name="password"
-                   type="password" placeholder="Введите пароль..." required
-                   autocomplete="current-password">
-            <button class="eye" type="button" aria-label="Показать пароль" aria-pressed="false">
-              <svg class="eye__on" viewBox="0 0 24 24" width="20" height="20" fill="none"
-                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
-                <circle cx="12" cy="12" r="3"/>
+        <div class="field gap8">
+          <label for="password">Пароль</label>
+          <div class="pass">
+            <input class="input" id="password" type="password" placeholder="Введите пароль..." autocomplete="current-password">
+            <button class="eye" id="eye" type="button" aria-label="Показать пароль">
+              <svg class="eye-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
               </svg>
-              <svg class="eye__off" viewBox="0 0 24 24" width="20" height="20" fill="none"
-                   stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="eye-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
                 <path d="M10.73 5.08A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a13.2 13.2 0 0 1-1.67 2.68"/>
                 <path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.39-1.61"/>
@@ -79,14 +73,15 @@
             </button>
           </div>
         </div>
-
-        <button class="btn btn--primary btn--block" type="submit">Войти</button>
       </form>
 
-      <p class="card__foot">Нет аккаунта? <a class="link link--accent" href="register.html">Зарегистрироваться</a></p>
+      <button class="btn" id="submit" type="submit" form="login-form">Войти</button>
+
+      <p class="foot">Нет аккаунта? <a href="register.html">Зарегистрироваться</a></p>
     </section>
   </main>
 
+  <!-- Футер 88px на входе и регистрации -->
   <footer class="footer">© 2026 Note Hub</footer>
 
 </body>

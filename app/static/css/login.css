@@ -1,0 +1,207 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Manrope", sans-serif;
+  font-size: 14px;
+  line-height: 22px;
+}
+
+/* Шапка 64 */
+.header {
+  height: 64px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 700;
+}
+.logo svg { color: var(--yellow); }
+/* Загиб логотипа под цвет шапки, работает в обеих темах */
+.logo svg path + path { fill: var(--panel); }
+
+.auth {
+  width: 204px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.auth a { text-decoration: none; line-height: 20px; }
+.auth .active { color: var(--yellow); font-weight: 600; }
+.auth .other { color: var(--text2); }
+.auth .other:hover { color: var(--text); }
+
+.main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* Панель 400x452, с баннером 499 */
+.panel {
+  width: 400px;
+  height: 452px;
+  padding: 53.5px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.panel.with-banner {
+  height: 499px;
+  padding: 0 32px;
+  justify-content: center;
+}
+
+.head { height: 62px; display: flex; flex-direction: column; gap: 8px; }
+.head h1 { margin: 0; font-size: 24px; line-height: 32px; font-weight: 700; }
+.head p { margin: 0; color: var(--text2); }
+
+/* Баннер 360x44 / 360x66 */
+.banner {
+  width: 360px;
+  margin: 0 -13px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border-radius: 10px;
+}
+.banner[hidden] { display: none; }
+.banner.error { height: 44px; }
+.banner.ok { height: 66px; }
+.bar { width: 4px; height: 20px; border-radius: 999px; flex: none; }
+.banner.error .bar { background: var(--red); }
+.banner.ok .bar { background: var(--green); }
+.banner .icon { width: 16px; height: 16px; flex: none; }
+.banner.error .err-icon { color: var(--red); }
+.banner.ok .ok-icon { color: var(--green); }
+.banner.error .ok-icon { display: none; }
+.banner.ok .err-icon { display: none; }
+.banner p { margin: 0; flex: 1; }
+.banner.ok p { font-size: 12px; }
+.close {
+  flex: none;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text3);
+  cursor: pointer;
+  display: flex;
+}
+.close:hover { color: var(--text); }
+
+/* Поля 334x150 */
+.fields { height: 150px; display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; }
+.field.gap16 { gap: 16px; }
+.field.gap8 { gap: 8px; }
+.field label { font-size: 12px; line-height: 16px; font-weight: 600; }
+
+.input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font: inherit;
+}
+.input::placeholder { color: var(--text3); }
+.input:focus {
+  outline: none;
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 1px var(--yellow);
+}
+
+.pass { position: relative; }
+.pass .input { padding-right: 40px; }
+.eye {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex;
+}
+.eye:hover { color: var(--text); }
+.eye-off { display: none; }
+.eye.on .eye-on { display: none; }
+.eye.on .eye-off { display: block; }
+
+/* Кнопка 334x40, цвета из токенов */
+.btn {
+  height: 40px;
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: var(--btn);
+  color: var(--btn-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:hover { background: var(--btn-h); }
+.btn:active { background: var(--btn-a); }
+
+.foot {
+  height: 19px;
+  margin: 0;
+  line-height: 19px;
+  font-size: 12px;
+  text-align: center;
+  color: var(--text2);
+}
+.foot a { color: var(--yellow); font-weight: 600; text-decoration: none; }
+.foot a:hover { color: var(--yellow-h); }
+
+/* Футер 88, фон как у шапки */
+.footer {
+  height: 88px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  color: var(--text3);
+  font-size: 12px;
+}
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+@media (max-width: 440px) {
+  .panel, .panel.with-banner { width: 100%; height: auto; padding: 32px 24px; }
+  .banner { width: 100%; margin: 0; }
+  .header, .footer { padding: 0 16px; }
+}
