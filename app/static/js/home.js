@@ -1,17 +1,11 @@
-// ===== Сессия: без входа сюда нельзя =====
-const SESSION_KEY = 'notehub.session';
-const NOTES_KEY = 'notehub.notes';
-const SIDEBAR_KEY = 'notehub.sidebar';
+// Без входа сюда нельзя
+var session = JSON.parse(localStorage.getItem('notehub.session') || 'null');
+if (!session) location.replace('index.html');
 
-const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-if (!session) {
-  location.replace('index.html');
-}
+// Демо-заметки: дедлайны относительно сегодня, чтобы просрочка была видна
+function days(n) { return new Date(Date.now() + n * 86400000).toISOString(); }
 
-// ===== Демо-заметки для сайдбора =====
-const days = (n) => new Date(Date.now() + n * 86400000).toISOString();
-
-const SEED_NOTES = [
+var seed = [
   { id: 'n1', title: 'Проект',          category: 'Работа', visibility: 'personal', deadline: days(3)  },
   { id: 'n2', title: 'Конспект по БД',  category: 'Учёба',  visibility: 'personal', deadline: null    },
   { id: 'n3', title: 'План спринта',    category: null,     visibility: 'personal', deadline: days(1) },
@@ -22,114 +16,108 @@ const SEED_NOTES = [
   { id: 'n8', title: 'БД',              category: 'Учёба',  visibility: 'public',   deadline: days(-1)}
 ];
 
-function loadNotes() {
-  try {
-    const raw = localStorage.getItem(NOTES_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch (e) { /* пересоздаём */ }
-  localStorage.setItem(NOTES_KEY, JSON.stringify(SEED_NOTES));
-  return SEED_NOTES;
-}
+var notes = seed;
+var savedNotes = localStorage.getItem('notehub.notes');
+if (savedNotes) notes = JSON.parse(savedNotes);
+else localStorage.setItem('notehub.notes', JSON.stringify(notes));
 
-const CLOCK_SVG =
-  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
-  'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-  '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+var CLOCK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+var dateFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
 
-const dateFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
-
-function renderLists() {
-  const notes = loadNotes();
-  const boxes = {
+function render() {
+  var boxes = {
     personal: document.getElementById('list-personal'),
     public: document.getElementById('list-public')
   };
   boxes.personal.innerHTML = '';
   boxes.public.innerHTML = '';
 
-  notes.forEach((note) => {
-    const item = document.createElement('a');
-    item.className = 'note-item';
-    item.href = 'notes.html#note-' + note.id;
+  for (var i = 0; i < notes.length; i++) {
+    var n = notes[i];
+    var a = document.createElement('a');
+    a.className = 'note';
+    a.href = 'notes.html#note-' + n.id;
 
-    const name = document.createElement('span');
-    name.className = 'note-item__name';
-    name.textContent = note.title;
-    item.appendChild(name);
+    var name = document.createElement('span');
+    name.className = 'note__name';
+    name.textContent = n.title;
+    a.appendChild(name);
 
-    if (note.category) {
-      const chip = document.createElement('span');
+    if (n.category) {
+      var chip = document.createElement('span');
       chip.className = 'chip';
-      chip.textContent = note.category;
-      item.appendChild(chip);
+      chip.textContent = n.category;
+      a.appendChild(chip);
     }
 
-    if (note.deadline) {
-      const overdue = new Date(note.deadline).getTime() < Date.now();
-      const clock = document.createElement('span');
-      clock.className = 'clock' + (overdue ? ' clock--overdue' : '');
-      clock.title = (overdue ? 'Просрочено до ' : 'Срок до ') + dateFmt.format(new Date(note.deadline));
-      clock.innerHTML = CLOCK_SVG;
-      item.appendChild(clock);
+    if (n.deadline) {
+      var overdue = new Date(n.deadline).getTime() < Date.now();
+      var t = document.createElement('span');
+      t.className = 'timer' + (overdue ? ' overdue' : '');
+      t.title = (overdue ? 'Просрочено до ' : 'Срок до ') + dateFmt.format(new Date(n.deadline));
+      t.innerHTML = CLOCK;
+      a.appendChild(t);
     }
 
-    boxes[note.visibility].appendChild(item);
-  });
+    boxes[n.visibility].appendChild(a);
+  }
 }
 
-renderLists();
-// Таймер живой: раз в минуту просроченные становятся красными
-setInterval(renderLists, 60000);
+render();
+// Раз в минуту перепроверяем просрочку
+setInterval(render, 60000);
 
-// ===== Аватар =====
-const initials = (session.name || '?')
-  .split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+// Инициалы в аватаре
+var initials = (session.name || '?').split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
 document.getElementById('avatar-initials').textContent = initials;
 
-const avatarBtn = document.getElementById('avatar-btn');
-const avatarMenu = document.getElementById('avatar-menu');
+// Меню аватара
+var avatarBtn = document.getElementById('avatar-btn');
+var avatarMenu = document.getElementById('avatar-menu');
 
-avatarBtn.addEventListener('click', () => {
-  const open = avatarMenu.hidden;
+avatarBtn.onclick = function () {
+  var open = avatarMenu.hidden;
   avatarMenu.hidden = !open;
   avatarBtn.setAttribute('aria-expanded', String(open));
-});
+};
 
-document.addEventListener('click', (e) => {
-  if (!e.target.closest('.avatar-wrap')) {
+document.onclick = function (e) {
+  if (!e.target.closest('.user')) {
     avatarMenu.hidden = true;
     avatarBtn.setAttribute('aria-expanded', 'false');
   }
-});
+};
 
-document.addEventListener('keydown', (e) => {
+document.onkeydown = function (e) {
   if (e.key === 'Escape') {
     avatarMenu.hidden = true;
     avatarBtn.setAttribute('aria-expanded', 'false');
   }
-});
+};
 
-document.getElementById('logout').addEventListener('click', () => {
-  localStorage.removeItem(SESSION_KEY);
+document.getElementById('logout').onclick = function () {
+  localStorage.removeItem('notehub.session');
   location.href = 'index.html';
-});
+};
 
-// ===== Сайдбар: свернуть / развернуть =====
-const layout = document.getElementById('layout');
+// Сворачивание сайдбара
+var layout = document.getElementById('layout');
 
 function setSidebar(state) {
-  layout.dataset.sidebar = state;
-  localStorage.setItem(SIDEBAR_KEY, state);
+  layout.setAttribute('data-sidebar', state);
+  localStorage.setItem('notehub.sidebar', state);
 }
 
-if (localStorage.getItem(SIDEBAR_KEY) === 'collapsed') setSidebar('collapsed');
+if (localStorage.getItem('notehub.sidebar') === 'collapsed' || window.innerWidth < 900) {
+  setSidebar('collapsed');
+}
 
-document.getElementById('sidebar-close').addEventListener('click', () => setSidebar('collapsed'));
-document.getElementById('sidebar-open').addEventListener('click', () => setSidebar('open'));
+document.getElementById('sidebar-close').onclick = function () { setSidebar('collapsed'); };
+document.getElementById('sidebar-open').onclick = function () { setSidebar('open'); };
 
-// ===== Поиск в шапке =====
-document.getElementById('header-search').addEventListener('submit', (e) => {
+// Поиск в шапке
+document.getElementById('search').onsubmit = function (e) {
   e.preventDefault();
-  const q = e.target.querySelector('input').value.trim();
+  var q = this.querySelector('input').value.trim();
   location.href = 'notes.html' + (q ? '?q=' + encodeURIComponent(q) : '');
-});
+};
