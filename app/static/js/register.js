@@ -1,133 +1,146 @@
-// Демо-аккаунты, общие с входом
-var users = [
-  { name: 'Антон Коробкин', email: 'anton@notehub.com', password: '12345678' },
-  { name: 'tsh', email: 'tsh@notehub.com', password: '12345678' }
-];
-var saved = localStorage.getItem('notehub.users');
-if (saved) users = JSON.parse(saved);
-else localStorage.setItem('notehub.users', JSON.stringify(users));
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('reg-form');
+  const nameInput = document.getElementById('name');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const repeatInput = document.getElementById('repeat');
 
-var TEXTS = {
-  empty: 'Заполните это поле.',
-  emailBad: 'Введите корректный email.',
-  nameTaken: 'Это имя уже занято',
-  emailTaken: 'Пользователь с такой почтой уже есть',
-  passRule: 'Пароль должен быть от 8 до 16 символов и содержать заглавную и строчную буквы, цифру и спецсимвол',
-  noMatch: 'Пароли не совпадают'
-};
-var PASS_HINT = 'От 8 до 16 символов: латиница (A–Z, a–z), цифры и спецсимвол (!@#$...).';
+  const nameHint = document.getElementById('name-hint');
+  const emailHint = document.getElementById('email-hint');
+  const passwordHint = document.getElementById('password-hint');
+  const repeatHint = document.getElementById('repeat-hint');
 
-var form = document.getElementById('reg-form');
-var name = document.getElementById('name');
-var email = document.getElementById('email');
-var password = document.getElementById('password');
-var repeat = document.getElementById('repeat');
+  const PASSWORD_HINT =
+    'От 8 до 16 символов: латиница (A–Z, a–z), цифры и спецсимвол (!@#$...).';
 
-var nameHint = document.getElementById('name-hint');
-var emailHint = document.getElementById('email-hint');
-var passHint = document.getElementById('password-hint');
-var repeatHint = document.getElementById('repeat-hint');
+  const PASSWORD_RE =
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,16}$/;
 
-// Глазики
-var eyes = document.querySelectorAll('.eye');
-for (var i = 0; i < eyes.length; i++) {
-  eyes[i].onclick = function () {
-    var input = document.getElementById(this.getAttribute('data-for'));
-    var show = input.type === 'password';
-    input.type = show ? 'text' : 'password';
-    this.classList.toggle('on', show);
-    this.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль');
-  };
-}
-
-// Ошибки полей
-function errName() {
-  var v = name.value.trim();
-  if (!v) return TEXTS.empty;
-  for (var i = 0; i < users.length; i++) {
-    if (users[i].name.toLowerCase() === v.toLowerCase()) return TEXTS.nameTaken;
-  }
-  return null;
-}
-
-function errEmail() {
-  var v = email.value.trim();
-  if (!v) return TEXTS.empty;
-  if (v.indexOf('@') === -1 || v.indexOf('.') === -1) return TEXTS.emailBad;
-  for (var i = 0; i < users.length; i++) {
-    if (users[i].email.toLowerCase() === v.toLowerCase()) return TEXTS.emailTaken;
-  }
-  return null;
-}
-
-function errPass() {
-  var v = password.value;
-  if (!v) return TEXTS.passRule;
-  if (v.length < 8 || v.length > 16) return TEXTS.passRule;
-  if (!/[A-Z]/.test(v) || !/[a-z]/.test(v)) return TEXTS.passRule;
-  if (!/[0-9]/.test(v) || !/[^A-Za-z0-9]/.test(v)) return TEXTS.passRule;
-  return null;
-}
-
-function errRepeat() {
-  if (!repeat.value || repeat.value !== password.value) return TEXTS.noMatch;
-  return null;
-}
-
-// Красим поле и подсказку. neutral — текст подсказки, когда ошибки нет
-function paint(input, hint, msg, neutral) {
-  if (msg) {
+  function showError(input, hint, message) {
     input.classList.add('err');
     hint.hidden = false;
     hint.className = 'hint err';
-    hint.textContent = msg;
-  } else {
+    hint.textContent = message;
+  }
+
+  function clearError(input, hint, neutralText) {
     input.classList.remove('err');
-    if (neutral) {
+
+    if (neutralText) {
       hint.hidden = false;
       hint.className = 'hint';
-      hint.textContent = neutral;
+      hint.textContent = neutralText;
     } else {
       hint.hidden = true;
     }
   }
-}
 
-function paintName() { paint(name, nameHint, errName()); }
-function paintEmail() { paint(email, emailHint, errEmail()); }
-function paintPass() { paint(password, passHint, errPass(), PASS_HINT); }
-function paintRepeat() { paint(repeat, repeatHint, errRepeat()); }
+  function validateName() {
+    const value = nameInput.value.trim();
 
-// После первой отправки ошибки перепроверяются на лету
-var submitted = false;
+    if (!value) {
+      showError(nameInput, nameHint, 'Заполните это поле.');
+      return false;
+    }
 
-name.oninput = function () { if (submitted) paintName(); };
-email.oninput = function () { if (submitted) paintEmail(); };
-password.oninput = function () {
-  if (submitted) { paintPass(); paintRepeat(); }
-};
-repeat.oninput = function () { if (submitted) paintRepeat(); };
-
-form.onsubmit = function (e) {
-  e.preventDefault();
-  submitted = true;
-
-  paintName();
-  paintEmail();
-  paintPass();
-  paintRepeat();
-
-  var firstBad = form.querySelector('.input.err');
-  if (firstBad) {
-    firstBad.focus();
-    return;
+    clearError(nameInput, nameHint);
+    return true;
   }
 
-  users.push({
-    name: name.value.trim(),
-    email: email.value.trim(),
-    password: password.value
+  function validateEmail() {
+    const value = emailInput.value.trim();
+
+    if (!value) {
+      showError(emailInput, emailHint, 'Заполните это поле.');
+      return false;
+    }
+
+    if (value.indexOf('@') === -1 || value.indexOf('.') === -1) {
+      showError(emailInput, emailHint, 'Введите корректный email.');
+      return false;
+    }
+
+    clearError(emailInput, emailHint);
+    return true;
+  }
+
+  function validatePassword() {
+    if (!PASSWORD_RE.test(passwordInput.value)) {
+      showError(passwordInput, passwordHint, PASSWORD_HINT);
+      return false;
+    }
+
+    clearError(passwordInput, passwordHint, PASSWORD_HINT);
+    return true;
+  }
+
+  function validateRepeat() {
+    if (
+      !repeatInput.value ||
+      repeatInput.value !== passwordInput.value
+    ) {
+      showError(repeatInput, repeatHint, 'Пароли не совпадают.');
+      return false;
+    }
+
+    clearError(repeatInput, repeatHint);
+    return true;
+  }
+
+  document.querySelectorAll('.eye').forEach(function (button) {
+    button.addEventListener('click', function () {
+      const input = document.getElementById(button.dataset.for);
+      const show = input.type === 'password';
+
+      input.type = show ? 'text' : 'password';
+      button.classList.toggle('on', show);
+      button.setAttribute(
+        'aria-label',
+        show ? 'Скрыть пароль' : 'Показать пароль'
+      );
+    });
   });
-  localStorage.setItem('notehub.users', JSON.stringify(users));
-  location.href = 'index.html?registered=1';
-};
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+
+    const validName = validateName();
+    const validEmail = validateEmail();
+    const validPassword = validatePassword();
+    const validRepeat = validateRepeat();
+
+    if (!validName || !validEmail || !validPassword || !validRepeat) {
+      const firstError = form.querySelector('.input.err');
+      if (firstError) firstError.focus();
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/register', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username: nameInput.value.trim(),
+          email: emailInput.value.trim(),
+          password: passwordInput.value,
+          confirm_password: repeatInput.value
+        })
+      });
+
+      const data = await response.json().catch(function () {
+        return {};
+      });
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Ошибка регистрации');
+      }
+
+      location.href = 'index.html?registered=1';
+    } catch (error) {
+      showError(emailInput, emailHint, error.message);
+    }
+  });
+});

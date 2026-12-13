@@ -1,20 +1,7 @@
 // Демо-данные в памяти: бекенд делают ребята, здесь чистый фронт.
 // Набор покрывает все состояния карточек для проверки вёрстки.
-var notes = [
-  { id: 1,  title: 'План спринта на декабрь', category: 'Работа', pub: false, created: '2026-11-08', deadline: '2026-12-15', text: 'Распределить задачи по бэкенду и фронтенду, подготовить релиз новой версии и проверить миграции базы данных.', html: '' },
-  { id: 2,  title: 'Список покупок и бытовых дел', category: '', pub: false, created: '2026-11-05', deadline: '2026-12-10', text: 'Купить кофе в зёрнах, забрать посылку из пункта выдачи и оплатить коммунальные счета до конца недели.', html: '' },
-  { id: 3,  title: 'Подготовка к защите проекта', category: 'Учёба', pub: false, created: '2026-10-29', deadline: '2026-12-15', text: 'Собрать финальную презентацию, проверить все токены дизайн-системы и передать макеты разработчикам.', html: '' },
-  { id: 4,  title: 'Конспект по проектированию баз данных', category: 'Учёба', pub: true, created: '2026-11-10', deadline: '', text: 'Основные правила нормализации таблиц, выбор индексов и примеры связей между сущностями в реальных проектах.', html: '' },
-  { id: 5,  title: 'Подготовка к защите проекта', category: 'Идеи', pub: true, created: '2026-10-29', deadline: '2026-12-18', text: 'Собрать финальную презентацию, проверить все токены дизайн-системы и передать макеты разработчикам.', html: '' },
-  { id: 6,  title: 'Чек-лист релиза версии 2.0', category: 'Работа', pub: true, created: '2026-10-24', deadline: '', text: 'Проверить переменные окружения, миграции базы данных, валидацию форм и доступность всех экранов.', html: '' },
-  { id: 7,  title: 'Проект', category: 'Работа', pub: false, created: '2026-11-20', deadline: '2026-12-01', text: 'Свести правки по макетам в один список и согласовать их с командой до конца недели.', html: '' },
-  { id: 8,  title: 'Архитектура', category: 'Работа', pub: false, created: '2026-11-18', deadline: '2026-12-05', text: 'Описать слои приложения и границы ответственности между фронтом и бекендом.', html: '' },
-  { id: 9,  title: 'Книги на зиму', category: 'Учёба', pub: false, created: '2026-11-15', deadline: '', text: 'Дочитать главу про кэширование и начать книгу про проектирование интерфейсов.', html: '' },
-  { id: 10, title: 'Ревью дизайн-системы', category: 'Личное', pub: true, created: '2026-12-01', deadline: '2026-12-13', text: 'Пройти все компоненты светлой темы и сверить отступы с токенами из спеки.', html: '' },
-  { id: 11, title: 'Длинный заголовок для проверки переноса и многоточия в карточке', category: '', pub: false, created: '2026-12-02', deadline: '', text: 'Очень длинное описание, которое гарантированно не помещается в две строки и должно обрезаться многоточием, как задумано в макете: здесь много текста про проверки, миграции, токены, отступы и прочие детали вёрстки.', html: '' },
-  { id: 12, title: 'План обучения на квартал', category: 'Учёба', pub: true, created: '2026-11-25', deadline: '2027-01-10', text: 'Разобрать типизацию, тесты компонентов и базовый курс по доступности интерфейсов.', html: '' }
-];
-var nextId = 13;
+let notes = [];
+let nextId = 1;
 
 var view = 'all';          // all | public
 var filters = { cat: 'all', term: 'all', q: '' };
@@ -52,6 +39,12 @@ var CLOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 var DOTS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
 
 /* ===== Вид 1: грид ===== */
+async function loadNotes() {
+  const scope = view === 'public' ? 'public' : 'my';
+  const data = await api('/api/notes?scope=' + scope);
+  notes = data.notes;
+}
+
 function visibleNotes() {
   return notes.filter(function (n) {
     if (view === 'public' && !n.pub) return false;
@@ -223,7 +216,7 @@ function fillEditor(n) {
 }
 
 /* ===== Роутинг по хэшу: грид <-> заметка ===== */
-function route() {
+async function route() {
   var h = location.hash;
   closeMenus();
   if (h.indexOf('#note-') === 0 || h === '#new') {
@@ -244,8 +237,11 @@ function route() {
     document.getElementById('nav-public').classList.toggle('active', view === 'public');
     editorView.hidden = true;
     gridView.hidden = false;
+
+    await loadNotes();
     renderGrid();
   }
+
   renderSide();
 }
 window.addEventListener('hashchange', route);
@@ -385,14 +381,16 @@ edPublic.addEventListener('change', function () {
 });
 
 /* ===== Сохранение ===== */
-document.getElementById('ed-save').onclick = function () {
+document.getElementById('ed-save').onclick = async function () {
   var title = edTitle.value.trim();
+
   if (!title) {
-    toast('error', 'Заполните это поле.');
+    toast('error', 'Заполните заголовок.');
     edTitle.focus();
     return;
   }
-  var data = {
+
+  var payload = {
     title: title,
     category: edCat.value,
     deadline: edDate.value,
@@ -400,34 +398,57 @@ document.getElementById('ed-save').onclick = function () {
     html: edText.innerHTML,
     text: edText.textContent.trim()
   };
-  if (editingId) {
-    Object.assign(byId(editingId), data);
-  } else {
-    data.id = nextId++;
-    data.created = today();
-    notes.unshift(data);
-    editingId = data.id;
-    history.replaceState(null, '', '#note-' + data.id);
+
+  try {
+    if (editingId) {
+      await api('/api/notes/' + editingId, {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      });
+    } else {
+      const data = await api('/api/notes', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+
+      editingId = data.note.id;
+      history.replaceState(null, '', '#note-' + editingId);
+    }
+
+    await loadNotes();
+    renderList();
+    renderSide();
+    toast('success', 'Заметка успешно сохранена');
+  } catch (err) {
+    toast('error', err.message);
   }
-  renderList();
-  renderSide();
-  toast('success', 'Заметка успешно сохранена');
-  if (data.deadline === today()) toast('warning', 'Срок выполнения заметки истекает сегодня');
 };
 
 /* ===== Удаление ===== */
-document.getElementById('delete-cancel').onclick = function () {
-  document.getElementById('delete-backdrop').hidden = true;
-  pendingDelete = null;
-};
-document.getElementById('delete-confirm').onclick = function () {
-  var wasEditing = editingId === pendingDelete;
-  notes = notes.filter(function (n) { return n.id !== pendingDelete; });
-  pendingDelete = null;
-  document.getElementById('delete-backdrop').hidden = true;
-  if (wasEditing) location.hash = '#all';
-  else { renderGrid(); renderSide(); }
-  toast('info', 'Заметка удалена');
+document.getElementById('delete-confirm').onclick = async function () {
+  if (!pendingDelete) return;
+
+  try {
+    await api('/api/notes/' + pendingDelete, {
+      method: 'DELETE'
+    });
+
+    var wasEditing = editingId === pendingDelete;
+    pendingDelete = null;
+    document.getElementById('delete-backdrop').hidden = true;
+
+    if (wasEditing) {
+      location.hash = '#all';
+    } else {
+      await loadNotes();
+      renderGrid();
+      renderSide();
+    }
+
+    toast('info', 'Заметка удалена');
+  } catch (err) {
+    toast('error', err.message);
+  }
 };
 
 /* ===== Старт и живые дедлайны ===== */

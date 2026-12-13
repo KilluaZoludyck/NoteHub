@@ -44,30 +44,29 @@ eye.onclick = function () {
 };
 
 // Вход
-form.onsubmit = function (e) {
+form.onsubmit = async function (e) {
   e.preventDefault();
   hideBanner();
 
   if (!email.value.trim() || !password.value) {
-    showBanner('error', 'Заполните это поле.');
-    return;
-  }
-  if (email.value.indexOf('@') === -1 || email.value.indexOf('.') === -1) {
-    showBanner('error', 'Введите корректный email.');
+    showBanner('error', 'Заполните email и пароль.');
     return;
   }
 
-  var user = null;
-  for (var i = 0; i < users.length; i++) {
-    if (users[i].email === email.value.trim() && users[i].password === password.value) user = users[i];
-  }
+  try {
+    await api('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: email.value.trim(),
+        password: password.value
+      })
+    });
 
-  if (!user) {
-    showBanner('error', 'Неверный адрес почты или пароль');
-    return;
+    showBanner('ok', 'Вход выполнен. Открываем домашнюю…');
+    setTimeout(function () {
+      location.href = 'home.html';
+    }, 700);
+  } catch (err) {
+    showBanner('error', err.message);
   }
-
-  localStorage.setItem('notehub.session', JSON.stringify({ name: user.name, email: user.email }));
-  showBanner('ok', 'Вход выполнен. Открываем домашнюю…');
-  setTimeout(function () { location.href = 'home.html'; }, 900);
 };

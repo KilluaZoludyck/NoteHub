@@ -1,6 +1,5 @@
 // Без входа сюда нельзя
-var session = JSON.parse(localStorage.getItem('notehub.session') || 'null');
-if (!session) location.replace('index.html');
+let session = null;
 
 // Демо-заметки: дедлайны относительно сегодня, чтобы просрочка была видна
 function days(n) { return new Date(Date.now() + n * 86400000).toISOString(); }
@@ -23,6 +22,46 @@ else localStorage.setItem('notehub.notes', JSON.stringify(notes));
 
 var CLOCK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
 var dateFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' });
+
+
+// Загрузка пользователя и заметок
+async function loadSession() {
+  const data = await api('/api/me');
+  session = data.user;
+
+  const initials = (session.name || '?')
+    .split(/\s+/)
+    .map(function (w) { return w[0]; })
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+
+  document.getElementById('avatar-initials').textContent = initials;
+}
+
+async function loadNotes() {
+  const my = await api('/api/notes?scope=my');
+  const pub = await api('/api/notes?scope=public');
+
+  notes = my.notes.concat(pub.notes).map(function (n) {
+    return {
+      id: n.id,
+      title: n.title,
+      category: n.category,
+      visibility: n.pub ? 'public' : 'personal',
+      deadline: n.deadline || null
+    };
+  });
+
+  render();
+}
+
+loadSession()
+  .then(loadNotes)
+  .catch(function () {
+    location.replace('index.html');
+  });
+
 
 function render() {
   var boxes = {
@@ -63,7 +102,7 @@ function render() {
   }
 }
 
-render();
+
 // Раз в минуту перепроверяем просрочку
 setInterval(render, 60000);
 
