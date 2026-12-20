@@ -316,11 +316,26 @@ document.getElementById('sidebar-close').onclick = function () { document.getEle
 document.getElementById('sidebar-open').onclick = function () { document.getElementById('layout').classList.remove('collapsed'); };
 
 /* ===== Аватар ===== */
+/* ===== Аватар ===== */
 document.getElementById('avatar-btn').onclick = function (e) {
   e.stopPropagation();
   var m = document.getElementById('avatar-menu');
   m.hidden = !m.hidden;
 };
+
+(async function () {
+  try {
+    var me = await api('/api/me');
+    var name = (me.user.name || me.user.username || '?').trim();
+    document.getElementById('avatar-initials').textContent = name.charAt(0).toUpperCase();
+  } catch (err) {}
+})();
+
+document.querySelector('#avatar-menu .menu-item').addEventListener('click', async function (e) {
+  e.preventDefault();
+  try { await api('/api/logout', { method: 'POST' }); } catch (err) {}
+  location.href = 'index.html';
+});
 
 /* ===== Список в редакторе ===== */
 document.getElementById('segmented').addEventListener('click', function (e) {

@@ -91,10 +91,18 @@ html { scrollbar-color: var(--border) var(--bg); }
 
 /* Сайдбар 283 */
 .sidebar {
-  width: 283px; flex: none;
-  margin: 10px; padding: 16px;
-  display: flex; flex-direction: column; gap: 12px;
-  background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+  width: 343px;
+  height: 642px;
+  max-height: calc(100vh - 260px);
+  flex: none;
+  margin: 66px 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 0 12px 12px 0;
   overflow-y: auto;
 }
 .layout.collapsed .sidebar { display: none; }

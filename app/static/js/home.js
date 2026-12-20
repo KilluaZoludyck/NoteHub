@@ -134,10 +134,11 @@ document.onkeydown = function (e) {
   }
 };
 
-document.getElementById('logout').onclick = function () {
-  localStorage.removeItem('notehub.session');
+document.getElementById('logout').addEventListener('click', async function (e) {
+  e.preventDefault();
+  try { await api('/api/logout', { method: 'POST' }); } catch (err) {}
   location.href = 'index.html';
-};
+});
 
 // Сворачивание сайдбара
 var layout = document.getElementById('layout');

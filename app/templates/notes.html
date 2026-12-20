@@ -14,7 +14,7 @@
   <!-- Шапка 64 -->
   <header class="header">
     <div class="header-left">
-      <a class="logo" href="index.html">
+      <a class="logo" href="home.html">
         <svg viewBox="0 0 24 24" width="24" height="24">
           <path d="M6 2h12v20l-6-4.6L6 22V2z" fill="currentColor"/>
           <path d="M14 2l4 4h-4V2z" fill="#1E1D1B"/>
@@ -32,7 +32,7 @@
     </div>
     <div class="avatar-wrap">
       <button class="avatar" id="avatar-btn" type="button" aria-label="Меню профиля">
-        <span class="avatar-circle">АК</span>
+        <span class="avatar-circle" id="avatar-initials"></span>
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </button>
       <div class="menu" id="avatar-menu" hidden>
@@ -111,9 +111,31 @@
       </div>
 
       <!-- Вид 2: список + редактор -->
-
+            <!-- Вид 2: список + редактор -->
+      <div class="editor-layout" id="editor-view" hidden>
+        <aside class="list-panel" id="list-panel">
+          <div class="list-head">
+            <h2>Мои заметки</h2>
+            <button class="icon-btn pin" id="pin-btn" type="button" aria-label="Скрыть список" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
+            </button>
+          </div>
+          <button class="btn btn-dark btn-block" id="list-new" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Новая заметка
+          </button>
+          <div class="segmented" id="segmented">
+            <button type="button" data-seg="all" class="on">Все</button>
+            <button type="button" data-seg="personal">Личные</button>
+            <button type="button" data-seg="public">Публичные</button>
+          </div>
+          <p class="list-label">Список своих заметок</p>
+          <div class="list-items" id="list-items"></div>
+          <a class="list-foot" href="#all">Все заметки →</a>
+        </aside>
 
         <section class="editor-card">
+
           <input class="input input-title" id="ed-title" type="text" placeholder="Название заметки">
           <div class="editor-row">
             <div class="field">
